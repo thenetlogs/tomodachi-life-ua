@@ -1,0 +1,21 @@
+# гра, дампи, збірка: у репо не потрапляють ніколи
+work/
+out/
+translation/src/
+*.3ds
+*.cia
+*.cci
+*.cxi
+*.app
+*.bin
+*.bcfnt
+*.bclim
+*.bcsar
+*.ge
+*.sav
+*.sed
+*.zip
+*.dmp
+__pycache__/
+*.pyc
+.DS_Store
