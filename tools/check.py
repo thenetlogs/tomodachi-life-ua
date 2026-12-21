@@ -56,5 +56,11 @@ if __name__ == '__main__':
             t = uk.get(str(e['id']))
             if t is None: print(f"{n} #{e['id']}: нема"); bad += 1; continue
             for er in check(e, t): print(f"{n} #{e['id']} [{e['ctx']}]: {er}"); bad += 1
+    # X_S — біла обводка рядка X окремим написом: текст має бути той самий (лише без кольорів), інакше шари розійдуться на екрані
+    uk = {k: v for p in (ROOT / 'translation/uk').glob('*.json') for k, v in json.load(open(p)).items()}
+    ids = {k: i for i, ks in json.load(open(ROOT / 'translation/keys.json')).items() for k in ks}; plain = lambda i: re.sub(r'\{0\.3:[0-9a-f]+\}', '', uk.get(i, ''))
+    for k, i in ids.items():
+        j = ids.get(k + '_S')
+        if j and plain(i) != plain(j): print(f'#{j} [{k}_S]: обводка не збігається з рядком #{i}'); bad += 1
     print('помилок:', bad)
     sys.exit(1 if bad else 0)
