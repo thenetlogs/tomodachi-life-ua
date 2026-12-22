@@ -450,7 +450,7 @@
   "sound/clone_sound.bcsar": "98fc95ab6ca5be8040beb51d63398e193b77ffcb"
  },
  "out": {
-  "code.ips": "59c1c71b8712b5e50064f3ba17ea441a5b1dbf72",
+  "code.ips": "482573d8aab476249aa49b01bc315067ab4e9844",
   "locale.txt": "9343c2d411090b85b1a24fe02b217bd90823ab6e",
   "romfs/font/cbf_std.bcfnt": "ccf5c303c688df16909a6ccf093eeaf448a8fbfc",
   "romfs/layout/layout_CommonMiniGame_LZ.bin.ge": "6973c6e7230a1674495d4d6cacc4fc4229227f96",

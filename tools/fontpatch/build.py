@@ -30,21 +30,25 @@ VERSIONS = {
                    FS_TryGetSize=0x18cfcc, FS_TryRead=0x183cac, FS_Close=0x183bb4, Heap_Alloc=0x129810),
     'update': dict(SITE=0x1042f0, CAVE=0x852f00, CAVE_END=0x853000, TEXT_END=0x852b54, FS_TryOpenFile=0x19b214,
                    FS_TryGetSize=0x18d0c4, FS_TryRead=0x183da4, FS_Close=0x183cac, Heap_Alloc=0x129904,
-                   LF=0x4cf79c),
+                   LF=0x4cf79c, SING=0x4a5ff0, Sing=0x743504, SUNG=0x742e88, SUNG_END=0x7431bc),
 }
 # Word chain fix (lf.s), update code only: original words at LF..LF+0x68 and what goes there.
 LF_ORIG = bytes.fromhex('b010dde1412041e2190052e3200000 8a'.replace(' ', ''))  # ldrh r1,[sp]; sub r2,r1,#0x41; cmp; bhi
 NOP, MOV_R0_R1 = struct.pack('<I', 0xE320F000), struct.pack('<I', 0xE1A00001)
 
 
-def assemble(v, src='hook.s', at=None, entry='hook_font'):
+def assemble(v, src='hook.s', at=None, entry='hook_font', sym=None):
     with tempfile.TemporaryDirectory() as t:
         o, elf, raw = (os.path.join(t, n) for n in ('hook.o', 'hook.elf', 'hook.bin'))
         syms = [a for k in ('FS_TryOpenFile', 'FS_TryGetSize', 'FS_TryRead', 'FS_Close', 'Heap_Alloc')
                 for a in ('--defsym', '%s=%#x' % (k, v[k]))]
+        if 'Sing' in v: syms += ['--defsym', 'Sing=%#x' % v['Sing']]
         subprocess.run([BIN + 'as', '-mcpu=mpcore', *syms, '-o', o, os.path.join(HERE, src)], check=True)
         subprocess.run([BIN + 'ld', '-Ttext=%#x' % (at or v['CAVE']), '-e', entry, '-o', elf, o], check=True)
         subprocess.run([BIN + 'objcopy', '-O', 'binary', '-j', '.text', elf, raw], check=True)
+        if sym:
+            nm = subprocess.run([BIN + 'nm', elf], check=True, capture_output=True, text=True).stdout
+            return open(raw, 'rb').read(), next(int(l.split()[0], 16) for l in nm.splitlines() if l.endswith(' ' + sym))
         return open(raw, 'rb').read()
 
 
@@ -93,6 +97,13 @@ def main():
         assert code[LF + 0x60 - BASE:LF + 0x68 - BASE] == bytes.fromhex('b20051e1410040e2'), 'word chain site 2 differs'
         recs += [(at - BASE, lf), (LF - BASE, bl(LF, at) + NOP), (LF + 0x10 - BASE, NOP * 7),
                  (LF + 0x60 - BASE, MOV_R0_R1 + NOP)]
+        S, F, E = v['SING'], v['SUNG'], v['SUNG_END']  # songs: sing.s replaces the body of the char filter
+        sing, entry = assemble(v, 'sing.s', F, 'hook_sing', 'hook_sing')
+        assert len(sing) <= E - F, 'sing hook too big: %d B' % len(sing)
+        assert code[S - BASE:S - BASE + 4] == bl(S, v['Sing']), 'song site differs'
+        assert code[F - BASE:F - BASE + 8] == bytes.fromhex('70402de90040a0e1'), 'char filter differs'
+        recs += [(F - BASE, sing), (S - BASE, bl(S, entry))]
+        print('sing hook %d bytes at %#x (room %d)' % (len(sing), F, E - F))
         print('lf hook %d bytes at %#x (free to %#x)' % (len(lf), at, CAVE))
     patch = ips(recs)
     # self-check: patched site branches to the cave, cave holds the hook
