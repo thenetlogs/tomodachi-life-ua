@@ -6,11 +6,12 @@ import lz, darc, bclim
 R = Path(__file__).resolve().parent.parent / 'work/orig/romfs/layout'
 O = R.parent.parent.parent / 'gfx'; O.mkdir(exist_ok=True)
 items = []
+SAME = {'logo_Park'}  # німецькою й англійською слово однакове, тож порівняння їх не бачить
 for ge in sorted(R.glob('*.ge')):
     ref = ge.with_suffix('.en') if ge.with_suffix('.en').exists() else ge.with_suffix('')
     A = dict(darc.parse(lz.dec(ge.read_bytes()))); B = dict(darc.parse(lz.dec(ref.read_bytes())))
     for p, d in A.items():
-        if p.endswith('.bclim') and B.get(p) != d:
+        if p.endswith('.bclim') and (B.get(p) != d or Path(p).stem in SAME):
             name = ge.name.split('_LZ')[0].replace('layout_', '') + '__' + Path(p).stem
             w, h, f = bclim.info(d)
             items.append({'name': name, 'arc': ge.name, 'path': p, 'fmt': bclim.FMT[f][0], 'w': w, 'h': h})

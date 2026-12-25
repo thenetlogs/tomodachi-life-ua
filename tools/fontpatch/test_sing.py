@@ -1,14 +1,15 @@
 """Self-check for sing.s: run the patched hook in unicorn on every song line, compare with voice.word_de.
-python3 test_sing.py  (needs ../../work/upd/code.bin and a built code.ips)"""
+python3 test_sing.py  (needs ../../work/upd/code.bin and a built code.ips; VER=base: work/orig and code_base.ips)"""
 import glob, json, os, re, struct, sys
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE
 from unicorn.arm_const import *
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]
 import build, voice
+VER = os.environ.get('VER', 'update')
 
-V = build.VERSIONS['update']
-code = build.apply_ips(open(os.path.join(build.ROOT, 'work/upd/code.bin'), 'rb').read(),
-                       open(os.path.join(build.HERE, 'code.ips'), 'rb').read())
+V = build.VERSIONS[VER]
+code = build.apply_ips(open(os.path.join(build.ROOT, 'work/%s/code.bin' % ('orig' if VER == 'base' else 'upd')), 'rb').read(),
+                       open(os.path.join(build.HERE, 'code_base.ips' if VER == 'base' else 'code.ips'), 'rb').read())
 STACK = 0x30000000
 REGS = [UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R3, UC_ARM_REG_R4, UC_ARM_REG_R5, UC_ARM_REG_R6, UC_ARM_REG_R7,
         UC_ARM_REG_R8, UC_ARM_REG_R9, UC_ARM_REG_R10, UC_ARM_REG_R11]

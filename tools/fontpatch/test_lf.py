@@ -1,16 +1,17 @@
 """Self-check for lf.s: run the patched code.bin hook in unicorn on real UA item names.
-python3 test_lf.py  (needs ../../work/upd/code.bin and a built code.ips)"""
+python3 test_lf.py  (needs ../../work/upd/code.bin and a built code.ips; VER=base: work/orig and code_base.ips)"""
 import glob, json, os, re, struct, sys
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
 from unicorn.arm_const import *
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
+VER = os.environ.get('VER', 'update')
 
 ROOT = build.ROOT
-code = build.apply_ips(open(os.path.join(ROOT, 'work/upd/code.bin'), 'rb').read(),
-                       open(os.path.join(build.HERE, 'code.ips'), 'rb').read())
-w = struct.unpack_from('<I', code, build.VERSIONS['update']['LF'] - build.BASE)[0]
-HOOK = build.VERSIONS['update']['LF'] + 8 + (((w & 0xFFFFFF) ^ 0x800000) - 0x800000) * 4
+code = build.apply_ips(open(os.path.join(ROOT, 'work/%s/code.bin' % ('orig' if VER == 'base' else 'upd')), 'rb').read(),
+                       open(os.path.join(build.HERE, 'code_base.ips' if VER == 'base' else 'code.ips'), 'rb').read())
+w = struct.unpack_from('<I', code, build.VERSIONS[VER]['LF'] - build.BASE)[0]
+HOOK = build.VERSIONS[VER]['LF'] + 8 + (((w & 0xFFFFFF) ^ 0x800000) - 0x800000) * 4
 GROUPS = 'а б в гґ д еє ж з іиїй к л м н о п р с т у ф х ц ч шщ ю я'.split()
 CLS = {c: i for i, g in enumerate(GROUPS) for c in g + g.upper()}
 SCENE, STACK, RET = 0x20000000, 0x30000000, 0x40000000

@@ -88,5 +88,9 @@
  "song__BgRock_50s06",
  "model__quest",
  "song__BgRock_50s05",
- "title__logo"
+ "title__logo",
+ "model__levelUp",
+ "map__logo_Park",
+ "model__gameOver",
+ "model__theEnd"
 ]

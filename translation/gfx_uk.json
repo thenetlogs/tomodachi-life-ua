@@ -90,5 +90,9 @@
  "song__BgRock_50s05": "50-ті!",
  "song__BgRock_50s06": "50-ті!",
  "title__logo": "Томодачі Лайф",
- "home__cover": "Томодачі Лайф"
+ "home__cover": "Томодачі Лайф",
+ "model__levelUp": "НОВИЙ РІВЕНЬ",
+ "model__gameOver": "КІНЕЦЬ ГРИ",
+ "model__theEnd": "КІНЕЦЬ",
+ "map__logo_Park": "Парк"
 }

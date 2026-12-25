@@ -1,5 +1,7 @@
 {
  "in": {
+  "effect/effect_miiTouchMii_LZ.bin": "1fe1f5f3ef34b3872d74a09c9f37b6ee0a90a31c",
+  "effect/effect_mii_LZ.bin": "399c6a043dcb11c7d664a341aa5a0cd2066169d9",
   "layout/layout_CommonMiniGame_LZ.bin.ge": "f816d4f0d3a1acb5af4fa45e9f300c2161684fd1",
   "layout/layout_Drop_LZ.bin.ge": "9a91222e8f849337d617c98419c7d72768549848",
   "layout/layout_ExtraQueen_LZ.bin.ge": "a4bb4872df717451fc21880c160e94713a4899b9",
@@ -450,8 +452,10 @@
   "sound/clone_sound.bcsar": "98fc95ab6ca5be8040beb51d63398e193b77ffcb"
  },
  "out": {
-  "code.ips": "482573d8aab476249aa49b01bc315067ab4e9844",
+  "code.ips": "b39ca24cd0258d36a0e5bbdee2808ec847806466",
   "locale.txt": "9343c2d411090b85b1a24fe02b217bd90823ab6e",
+  "romfs/effect/effect_miiTouchMii_LZ.bin": "91d66595bc0180bbb088a72d67abca9b5570b152",
+  "romfs/effect/effect_mii_LZ.bin": "ab6cb4eee47d5808cd2bcc16bb49c304b0d294c1",
   "romfs/font/cbf_std.bcfnt": "ccf5c303c688df16909a6ccf093eeaf448a8fbfc",
   "romfs/layout/layout_CommonMiniGame_LZ.bin.ge": "6973c6e7230a1674495d4d6cacc4fc4229227f96",
   "romfs/layout/layout_Drop_LZ.bin.ge": "83865e028a9f5297ec2c8f603bc9c373237145e7",
@@ -470,7 +474,7 @@
   "romfs/layout/layout_commonColor_LZ.bin.ge": "b4f63a2b0a3c95dc3f049684fad06692bbd725e1",
   "romfs/layout/layout_commonList_LZ.bin.ge": "e3cda764e769da8706be7529130db665c404db89",
   "romfs/layout/layout_mapNews_LZ.bin.ge": "b882c1fcde2bd8990d114f95b4b53ff7fedee211",
-  "romfs/layout/layout_map_LZ.bin.ge": "aef60bdd1fc252aafc34111a9e2600e1cf70086a",
+  "romfs/layout/layout_map_LZ.bin.ge": "cd8ccc8cb5fac093629d58b933287e19fdc9ee45",
   "romfs/layout/layout_news_LZ.bin.ge": "92f964bd758410723e9bab5ce5f2b0d5dab5f612",
   "romfs/layout/layout_photostudio_LZ.bin.ge": "a2f22f97e954f18bdebf4ad0d25b17d923b2bea2",
   "romfs/layout/layout_ranking_LZ.bin.ge": "efe4f85f6e15e68e19d78110e5b116d76a58456c",
@@ -494,7 +498,7 @@
   "romfs/message/Drama/Drama_StaffRoll_EU_German_LZ.bin": "655a27f88964b4c87af4a351bc38503d0010d33d",
   "romfs/message/Drama/Drama_Tool_EU_German_LZ.bin": "dfb0cfb9ced27828730de2b3942f9fdd7afd169e",
   "romfs/message/Drama/Drama_WandererWatch_EU_German_LZ.bin": "5ecc0cd960cab7a097c3ac3e61139bb2a3f5083a",
-  "romfs/message/Game/Game_EU_German_LZ.bin": "026a59241759803b4e16235b721287ebc2c9d662",
+  "romfs/message/Game/Game_EU_German_LZ.bin": "b631679e729b62b1032a4d1b48539ab5c740d764",
   "romfs/message/House/House_Bath_EU_German_LZ.bin": "7aed04460309069ed885862ced5e031403868494",
   "romfs/message/House/House_BedRoom_EU_German_LZ.bin": "c9fd7dbd9bf66c7f54bc420b8d09fb7178d98c30",
   "romfs/message/House/House_EU_German_LZ.bin": "2cf68cb40399f52c76bf3c6c998a4ae8721c56bc",
@@ -551,7 +555,7 @@
   "romfs/model/map/map_mapNew_LZ.bin.ge": "654a756f9564fea0a0e96705d88c79c6823fefc3",
   "romfs/model/map/map_newArrival_LZ.bin.ge": "d356f1b7d26d9b69616cb1be77abe867b739024f",
   "romfs/model/obj/obj_LastAndFirstScn_LZ.bin.ge": "732f0a07af9a9b8409a92d98ddff5a7badde832b",
-  "romfs/model/obj/obj_RPG_LZ.bin.ge": "e72074245f92b68918dd0164440c208f77ef8232",
+  "romfs/model/obj/obj_RPG_LZ.bin.ge": "32d7a2813f7270cb23bb9f5051a9e913794c9e0f",
   "romfs/model/obj/obj_askMii_LZ.bin.ge": "e67a46763b25aa1d542f3bc5ef3460cd82db0428",
   "romfs/model/obj/obj_itemNew_LZ.bin.ge": "d0381b8774ad73452446a59ecf41779d39df6018",
   "romfs/model/obj/obj_present_LZ.bin.ge": "c4b2efe10d1dfc8d33e6673a176948e401f06121",

@@ -20,7 +20,7 @@ def originals():
         yield it['name'], bclim.decode(a[it['path']])
     for n, where in gfx_model.TEX.items():
         if n not in ap: continue
-        f, t = where[0]; d = lz.dec((ORIG / f'model/{f}_LZ.bin.ge').read_bytes()); tex = {x['name']: x for x in cgfx.textures(d)}
+        f, t = where[0]; d = lz.dec((ORIG / gfx_model.src(f)).read_bytes()); tex = {x['name']: x for x in cgfx.textures(d)}
         yield n, cgfx.decode(d, tex[t])
         if n == 'model__askMii': yield 'model/askMii_NRM', cgfx.decode(d, tex[t + '_NRM'])
 

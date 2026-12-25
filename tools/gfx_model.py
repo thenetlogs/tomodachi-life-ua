@@ -12,7 +12,11 @@ ROOT = Path(__file__).resolve().parent.parent; G = ROOT / 'work/gfx'; M = G / 'm
 # назва -> [(файл, текстура)]
 TEX = {'model__event': [('map/map_event', 'event00')], 'model__mapNew': [('map/map_mapNew', 'mapNew00')], 'model__newArrival': [('map/map_newArrival', 'newArrival00')],
        'model__itemNew': [('obj/obj_itemNew', 'itemNew00'), ('obj/obj_present', 'itemNew00')], 'model__wordChain': [('obj/obj_LastAndFirstScn', 'signboard')],
-       'model__askMii': [('obj/obj_askMii', 'askMiiSign00')], 'model__rapBattle': [('obj/obj_rapBattle', 'signboard')], 'model__quest': [('obj/obj_RPG', 'RPG.3')]}
+       'model__askMii': [('obj/obj_askMii', 'askMiiSign00')], 'model__rapBattle': [('obj/obj_rapBattle', 'signboard')], 'model__quest': [('obj/obj_RPG', 'RPG.3')],
+       'model__gameOver': [('obj/obj_RPG', 'RPG.8')], 'model__theEnd': [('obj/obj_RPG', 'RPG.9')],
+       # ефекти: усі мови в одному файлі без суфікса .ge, мова — в назві текстури (EU_Ge)
+       'model__levelUp': [('effect/effect_mii', 'LevelUpT00EU_Ge'), ('effect/effect_miiTouchMii', 'LevelUpT00EU_Ge')]}
+src = lambda f: f'{f}_LZ.bin' if f.startswith('effect/') else f'model/{f}_LZ.bin.ge'  # шлях у romfs
 LANGS = ('ge', 'en', 'fr', 'it', 'sp', 'du')
 img = lambda n, l='ge': np.array(Image.open(M / f"{TEX[n][0][0].split('/')[1]}__{TEX[n][0][1]}.{l}.png").convert('RGBA')).astype(np.float32)
 down = lambda m: m.astype(np.float32).reshape(m.shape[0] // K, K, m.shape[1] // K, K).mean((1, 3))[..., None]
@@ -156,8 +160,43 @@ def fifties():
     for l in W: W[l].save(G / f'rock50.{l}.png')  # сторінка огляду показує весь напис, а не шматки
 
 
+def level_up():
+    """«НОВИЙ РІВЕНЬ» у сітці оригіналу: рядки 7–25, штрих 4+3 px, сірі верх і лівий край, чорна обвідка 2 px"""
+    a = img('model__levelUp'); H, W = a.shape[:2]; F, S, L = 'OOOOOOOOO', 'OOOO..OOO', 'OOOO.....'
+    g = lambda *r: np.array([[c == 'O' for c in row] for row, n in r for _ in range(n)])
+    I = g(('OOO..OOOO', 5), ('OOO.OOOOO', 3), (F, 3), ('OOOOO.OOO', 3), ('OOOO..OOO', 5)); G = {'Н': g((S, 7), (F, 4), (S, 8)), 'О': g((F, 4), (S, 11), (F, 4)), 'В': g(('OOOOOOOO.', 1), (F, 3), (S, 3), ('OOOOOOOO.', 4), (S, 4), (F, 3), ('OOOOOOOO.', 1)), 'И': I, 'Й': I,
+        'Р': g((F, 4), (S, 3), (F, 4), (L, 8)), 'І': g(('OOOO', 19)), 'Е': g((F, 4), (L, 3), (F, 4), (L, 4), (F, 4)), 'Ь': g((L, 7), (F, 4), (S, 4), (F, 4))}
+    t = 'НОВИЙ РІВЕНЬ'; m = np.zeros((H, W), bool); v = np.zeros((H, W), np.float32); x = (W - sum(6 - 2 if c == ' ' else G[c].shape[1] + 2 for c in t) + 2) // 2
+    for c in t:
+        if c == ' ': x += 4; continue
+        k = G[c]; n = k.shape[1]; m[7:26, x:x + n] |= k; m[6, x:x + n] |= k[0]; v[7:26, x:x + n][k] = 255; v[6, x:x + n][k[0]] = 170; v[7:26, x][k[:, 0]] = 190
+        if c == 'Й':
+            for y, r in enumerate(('OO...OO', 'OOOOOOO', '.OOOOO.')): b = np.array([q == 'O' for q in r]); m[1 + y, x + 1:x + 8] |= b; v[1 + y, x + 1:x + 8][b] = 255
+        x += n + 2
+    r1 = cv2.morphologyEx(cv2.dilate(m.astype(np.uint8), np.ones((3, 3))), cv2.MORPH_CLOSE, np.ones((3, 3))) > 0; r2 = cv2.dilate(r1.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))) > 0
+    return np.dstack([v, v, v, np.where(r1, 255, np.where(r2, a[4, 6:60, 3].mean(), 0))])
+
+
+CAP = {'К': '##...##|##..##.|##.##..|####...|####...|##.##..|##..##.|##...##', 'І': '##|##|##|##|##|##|##|##', 'Н': '##..##|##..##|##..##|######|######|##..##|##..##|##..##', 'Е': '#####|##...|##...|####.|##...|##...|##...|#####',
+       'Ц': '##..##.|##..##.|##..##.|##..##.|##..##.|##..##.|##..##.|#######|.....##', 'Ь': '##....|##....|##....|#####.|##..##|##..##|##..##|#####.', 'Г': '#####|##...|##...|##...|##...|##...|##...|##...',
+       'Р': '#####.|##..##|##..##|##..##|#####.|##....|##....|##....', 'И': '##..##|##..##|##.###|##.###|###.##|###.##|##..##|##..##'}
+
+
+def ending(n, t):
+    """білі піксельні літери 8 px, як в оригіналі: одноколірне тло, рядки 58–65"""
+    a = img(n); a[50:76] = a[2, 2]; x = 64 - (sum(4 if c == ' ' else CAP[c].index('|') + 1 for c in t) - 1) // 2
+    for c in t:
+        if c == ' ': x += 4; continue
+        for y, r in enumerate(CAP[c].split('|')):
+            for i, q in enumerate(r):
+                if q == '#': a[58 + y, x + i, :3] = 255
+        x += len(r) + 1
+    return a
+
+
 DRAW = {'model__event': event, 'model__mapNew': lambda: outlined('model__mapNew', 19.5, 22.6), 'model__newArrival': new_arrival, 'model__itemNew': lambda: outlined('model__itemNew', 19.5, 22.6),
-        'model__wordChain': word_chain, 'model__askMii': ask, 'model__rapBattle': rap, 'model__quest': quest}
+        'model__wordChain': word_chain, 'model__askMii': ask, 'model__rapBattle': rap, 'model__quest': quest, 'model__levelUp': level_up,
+        'model__gameOver': lambda: ending('model__gameOver', 'КІНЕЦЬ ГРИ'), 'model__theEnd': lambda: ending('model__theEnd', 'КІНЕЦЬ')}
 
 
 def build(out, approved):
@@ -169,17 +208,18 @@ def build(out, approved):
         for f, t in where: files.setdefault(f, []).append((t, G / f'{name}.uk.png'))
         if name == 'model__askMii': files[where[0][0]].append((where[0][1] + '_NRM', G / 'model/askMii_NRM.uk.png'))
     for f, L in files.items():
-        d = lz.dec((ROOT / f'work/orig/romfs/model/{f}_LZ.bin.ge').read_bytes())
+        d = lz.dec((ROOT / 'work/orig/romfs' / src(f)).read_bytes())
         for t, p in L: d = cgfx.encode(d, next(x for x in cgfx.textures(d) if x['name'] == t), Image.open(p))
-        o = Path(out) / f'romfs/model/{f}_LZ.bin.ge'; o.parent.mkdir(parents=True, exist_ok=True); o.write_bytes(pack.lz11_compress(d))
+        o = Path(out) / 'romfs' / src(f); o.parent.mkdir(parents=True, exist_ok=True); o.write_bytes(pack.lz11_compress(d))
         assert lz.dec(o.read_bytes()) == d
     return n
 
 
 if __name__ == '__main__':
     for n, fn in DRAW.items():
+        if sys.argv[1:] and n not in sys.argv[1:]: continue
         r = fn(); print(n)
         if isinstance(r, tuple): Image.fromarray(r[1].clip(0, 255).round().astype(np.uint8), 'RGBA').save(M / 'askMii_NRM.uk.png'); r = r[0]
         Image.fromarray(r.clip(0, 255).round().astype(np.uint8), 'RGBA').save(G / f'{n}~Own-1.uk.png')
         for l, e in (('en', 'en'), ('ge', 'de')): Image.fromarray(img(n, l).astype(np.uint8), 'RGBA').save(G / f'{n}.{e}.png')
-    fifties()
+    if not sys.argv[1:]: fifties()

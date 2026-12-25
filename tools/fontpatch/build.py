@@ -6,7 +6,9 @@
 
 Luma applies code.ips to the code that runs: with the update installed that is the update's
 code, so the IPS must match it (a base-game IPS crashed there, 2026-12-16). VERSIONS holds both;
-the version is picked by the bytes at the patch site.
+the version is picked by the bytes at the patch site. The other way round crashes too: update IPS on a
+cartridge without the update (prefetch abort at 0x852f00, dump 2026-12-22), so the base has its own file:
+  python3 build.py ../../work/orig/code.bin ./code_base.ips
 
 Install: SD:/luma/titles/000400000008C400/code.ips  +  .../romfs/font/cbf_std.bcfnt (CFNT v3).
 IPS offsets are relative to code.bin start (load address 0x100000). See hook.s for the RE notes.
@@ -26,14 +28,16 @@ SITE_ORIG = 0xE5912004     # ldr r2,[r1,#4]  ->  bl hook_font
 # (crash 2026-12-16: bl into Luma's payload). LUMA_ROOM keeps that start free.
 # Update addresses: found by masked byte signatures of the base functions, bodies compared.
 VERSIONS = {
-    'base':   dict(SITE=0x1042ec, CAVE=0x851f00, CAVE_END=0x852000, TEXT_END=0x851510, FS_TryOpenFile=0x19b11c,
-                   FS_TryGetSize=0x18cfcc, FS_TryRead=0x183cac, FS_Close=0x183bb4, Heap_Alloc=0x129810),
+    'base':   dict(SITE=0x1042ec, CAVE=0x851f00, CAVE_END=0x852000, TEXT_END=0x851514, FS_TryOpenFile=0x19b11c,
+                   FS_TryGetSize=0x18cfcc, FS_TryRead=0x183cac, FS_Close=0x183bb4, Heap_Alloc=0x129810,
+                   LF=0x4ce908, SING=0x4a5228, Sing=0x7422d4, SUNG=0x741c58, SUNG_END=0x741f8c, UPPER=0x3dfd88),
     'update': dict(SITE=0x1042f0, CAVE=0x852f00, CAVE_END=0x853000, TEXT_END=0x852b54, FS_TryOpenFile=0x19b214,
                    FS_TryGetSize=0x18d0c4, FS_TryRead=0x183da4, FS_Close=0x183cac, Heap_Alloc=0x129904,
-                   LF=0x4cf79c, SING=0x4a5ff0, Sing=0x743504, SUNG=0x742e88, SUNG_END=0x7431bc),
+                   LF=0x4cf79c, SING=0x4a5ff0, Sing=0x743504, SUNG=0x742e88, SUNG_END=0x7431bc, UPPER=0x3e0308),
 }
-# Word chain fix (lf.s), update code only: original words at LF..LF+0x68 and what goes there.
+# Word chain fix (lf.s): original words at LF..LF+0x68 and what goes there.
 LF_ORIG = bytes.fromhex('b010dde1412041e2190052e3200000 8a'.replace(' ', ''))  # ldrh r1,[sp]; sub r2,r1,#0x41; cmp; bhi
+UPPER_ORIG = bytes.fromhex('433e41e2210053e30600008a013b41e24f3053e230109f05f5ffff0a')
 NOP, MOV_R0_R1 = struct.pack('<I', 0xE320F000), struct.pack('<I', 0xE1A00001)
 
 
@@ -42,6 +46,7 @@ def assemble(v, src='hook.s', at=None, entry='hook_font', sym=None):
         o, elf, raw = (os.path.join(t, n) for n in ('hook.o', 'hook.elf', 'hook.bin'))
         syms = [a for k in ('FS_TryOpenFile', 'FS_TryGetSize', 'FS_TryRead', 'FS_Close', 'Heap_Alloc')
                 for a in ('--defsym', '%s=%#x' % (k, v[k]))]
+        if 'UPPER' in v: syms += ['--defsym', 'NONE=%#x' % (v['UPPER'] + 0x28)]
         if 'Sing' in v: syms += ['--defsym', 'Sing=%#x' % v['Sing']]
         subprocess.run([BIN + 'as', '-mcpu=mpcore', *syms, '-o', o, os.path.join(HERE, src)], check=True)
         subprocess.run([BIN + 'ld', '-Ttext=%#x' % (at or v['CAVE']), '-e', entry, '-o', elf, o], check=True)
@@ -103,6 +108,9 @@ def main():
         assert code[S - BASE:S - BASE + 4] == bl(S, v['Sing']), 'song site differs'
         assert code[F - BASE:F - BASE + 8] == bytes.fromhex('70402de90040a0e1'), 'char filter differs'
         recs += [(F - BASE, sing), (S - BASE, bl(S, entry))]
+        U = v['UPPER']; up = assemble(v, 'upper.s', U, 'upper')  # capital я і ї є ґ
+        assert len(up) == 28 and code[U - BASE:U - BASE + 28] == UPPER_ORIG, 'to_upper differs'
+        recs += [(U - BASE, up)]
         print('sing hook %d bytes at %#x (room %d)' % (len(sing), F, E - F))
         print('lf hook %d bytes at %#x (free to %#x)' % (len(lf), at, CAVE))
     patch = ips(recs)
